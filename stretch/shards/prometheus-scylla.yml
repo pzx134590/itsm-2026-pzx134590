@@ -1,0 +1,15 @@
+# ai-generated: 10% - retained the course scrape snippet as a reference for the shard-per-core exercise.
+# Stretch 4 (DATA-SPEC.md D-24): the scrape job for ScyllaDB's metrics - port 9180 of every node, path /metrics -
+# to add under scrape_configs: of Lab 3's prometheus/prometheus.yml if you use that Prometheus rather than the one in
+# compose.override.yml (which already has it). Lab 3's Prometheus then also needs the ring's network: in your
+# docker-compose.yml give the prometheus service `networks: [default, ring]` and declare
+#   networks:
+#     ring: {external: true, name: itsm-lab7-shards_ring}     # the throwaway ring's network (docker network ls)
+# and rebuild it (`docker compose --profile observability up -d --build prometheus`). Remove both again after the
+# lab: an external network that does not exist stops that service from starting.
+# Every ScyllaDB metric carries the `shard` label; n1..n3 are the ring's service names, which Docker's DNS resolves
+# on the ring's network.
+- job_name: scylla
+  scrape_interval: 5s
+  static_configs:
+    - targets: ["n1:9180", "n2:9180", "n3:9180"]
